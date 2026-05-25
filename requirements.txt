@@ -1,0 +1,8 @@
+flask==3.0.0
+flask-cors==4.0.0
+flask-socketio==5.3.5
+flask-sqlalchemy==3.1.1
+sqlalchemy==2.0.23
+bcrypt==4.1.2
+pyjwt==2.8.0
+openpyxl==3.1.2
