@@ -13,6 +13,15 @@ import config
 from models import db, User, Question, Exam, ExamQuestion, ExamRecord, Answer
 
 app = Flask(__name__)
+
+
+def utc_iso(dt):
+    """返回带 UTC 时区标记的 ISO 字符串，防止前端按本地时间误解析"""
+    if dt is None:
+        return None
+    if dt.tzinfo is None:
+        dt = dt.replace(tzinfo=timezone.utc)
+    return dt.isoformat()
 app.config.from_object(config)
 db.init_app(app)
 CORS(app, supports_credentials=True)
@@ -403,7 +412,7 @@ def start_exam(eid):
     socketio.emit('exam_started', {
         'exam_id': eid,
         'title': exam.title,
-        'end_time': exam.end_time.isoformat()
+        'end_time': utc_iso(exam.end_time)
     }, room=f'exam_{eid}', namespace='/exam')
 
     return jsonify({'code': 0, 'message': '考试已开始', 'data': exam.to_dict_detail()})
@@ -480,8 +489,8 @@ def monitor_exam(eid):
             'student_name': student.nickname if student else '',
             'student_username': student.username if student else '',
             'status': r.status,
-            'start_time': r.start_time.isoformat() if r.start_time else None,
-            'submit_time': r.submit_time.isoformat() if r.submit_time else None,
+            'start_time': utc_iso(r.start_time),
+            'submit_time': utc_iso(r.submit_time),
             'score': r.score,
             'cheat_count': r.cheat_count
         })
@@ -528,8 +537,8 @@ def exam_results(eid):
             'student_username': student.username if student else '',
             'score': r.score,
             'total_score': exam.total_score,
-            'start_time': r.start_time.isoformat() if r.start_time else None,
-            'submit_time': r.submit_time.isoformat() if r.submit_time else None,
+            'start_time': utc_iso(r.start_time),
+            'submit_time': utc_iso(r.submit_time),
             'cheat_count': r.cheat_count,
             'used_time': int((r.submit_time - r.start_time).total_seconds() / 60) if r.start_time and r.submit_time else 0
         })
@@ -605,8 +614,8 @@ def student_exams():
             'duration': exam.duration,
             'total_score': exam.total_score,
             'status': exam.status,
-            'start_time': exam.start_time.isoformat() if exam.start_time else None,
-            'end_time': exam.end_time.isoformat() if exam.end_time else None,
+            'start_time': utc_iso(exam.start_time),
+            'end_time': utc_iso(exam.end_time),
             'question_count': len(exam.exam_questions),
             'my_status': record.status if record else 'not_started',
             'my_score': record.score if record and record.status == 'submitted' else None,
@@ -639,7 +648,7 @@ def enter_exam(eid):
             exam_id=eid,
             student_id=g.current_user.id,
             status='in_progress',
-            start_time=datetime.utcnow(),
+            start_time=datetime.now(timezone.utc),
             cheat_count=0
         )
         db.session.add(record)
@@ -671,8 +680,8 @@ def enter_exam(eid):
                 'description': exam.description,
                 'duration': exam.duration,
                 'total_score': exam.total_score,
-                'end_time': exam.end_time.isoformat() if exam.end_time else None,
-                'start_time': exam.start_time.isoformat() if exam.start_time else None,
+                'end_time': utc_iso(exam.end_time),
+                'start_time': utc_iso(exam.start_time),
             },
             'questions': questions_data
         }
@@ -789,7 +798,7 @@ def student_results():
             'exam_title': exam.title if exam else '已删除的考试',
             'score': r.score,
             'total_score': exam.total_score if exam else 0,
-            'submit_time': r.submit_time.isoformat() if r.submit_time else None,
+            'submit_time': utc_iso(r.submit_time),
             'cheat_count': r.cheat_count
         })
 
@@ -821,7 +830,7 @@ def student_result_detail(rid):
             'exam_title': exam.title if exam else '',
             'total_score': exam.total_score if exam else 0,
             'my_score': record.score,
-            'submit_time': record.submit_time.isoformat() if record.submit_time else None,
+            'submit_time': utc_iso(record.submit_time),
             'cheat_count': record.cheat_count,
             'answers': detail
         }

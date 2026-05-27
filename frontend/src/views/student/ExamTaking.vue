@@ -164,7 +164,11 @@ async function enterExam() {
 
     // 计算剩余时间
     if (examData.value.end_time) {
-      remainingSeconds.value = Math.max(0, Math.floor((new Date(examData.value.end_time) - new Date()) / 1000))
+      let endStr = examData.value.end_time
+      if (!endStr.endsWith('Z') && !endStr.includes('+') && !endStr.includes('-', 10)) {
+        endStr += 'Z'
+      }
+      remainingSeconds.value = Math.max(0, Math.floor((new Date(endStr) - new Date()) / 1000))
     }
     startTimer()
   } catch (e) {
