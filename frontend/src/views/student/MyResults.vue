@@ -26,8 +26,8 @@
           </template>
         </el-table-column>
         <el-table-column label="操作" width="80">
-          <template #default>
-            <el-button type="primary" text size="small">详情</el-button>
+          <template #default="{row}">
+            <el-button type="primary" text size="small" @click.stop="showDetail(row)">详情</el-button>
           </template>
         </el-table-column>
       </el-table>
@@ -77,7 +77,9 @@ async function loadResults() {
   try {
     const res = await request({ url: '/api/student/results', method: 'get' })
     results.value = res.data
-  } catch (e) { /* */ }
+  } catch (e) {
+    console.error('加载成绩列表失败:', e)
+  }
 }
 
 async function showDetail(row) {
@@ -85,7 +87,9 @@ async function showDetail(row) {
     const res = await request({ url: `/api/student/results/${row.record_id}`, method: 'get' })
     detail.value = res.data
     dialogVisible.value = true
-  } catch (e) { /* */ }
+  } catch (e) {
+    console.error('加载成绩详情失败:', e)
+  }
 }
 
 onMounted(loadResults)
