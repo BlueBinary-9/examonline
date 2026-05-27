@@ -607,7 +607,7 @@ def student_exams():
             'status': exam.status,
             'start_time': exam.start_time.isoformat() if exam.start_time else None,
             'end_time': exam.end_time.isoformat() if exam.end_time else None,
-            'question_count': exam.exam_questions.count(),
+            'question_count': len(exam.exam_questions),
             'my_status': record.status if record else 'not_started',
             'my_score': record.score if record and record.status == 'submitted' else None,
             'record_id': record.id if record else None
